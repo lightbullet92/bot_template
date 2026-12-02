@@ -1,0 +1,17 @@
+{% macro status_badge(is_on, request) -%}
+<span class="badge {{ 'badge-on' if is_on else 'badge-off' }}">
+    {{ t('web.dashboard.status_on' if is_on else 'web.dashboard.status_off', request) }}
+</span>
+{%- endmacro %}
+
+{% macro alert_success(text) -%}
+<div style="background: #dcfce7; color: var(--success); padding: 10px 14px; border-radius: 6px; margin-bottom: 14px;">
+    {{ text }}
+</div>
+{%- endmacro %}
+
+{% macro alert_error(text) -%}
+<div style="background: #fee2e2; color: var(--danger); padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; word-break: break-word;">
+    {{ text }}
+</div>
+{%- endmacro %}

@@ -125,5 +125,57 @@ class UserService:
             result = await session.execute(select(User).order_by(User.id.desc()))
             return list(result.scalars().all())
 
+    @staticmethod
+    async def delete_user(user_id: int) -> bool:
+        async with async_session() as session:
+            user = await session.get(User, user_id)
+            if not user:
+                return False
+            await session.delete(user)
+            await session.commit()
+            return True
+        
+    @staticmethod
+    async def update_profile(
+        user_id: int,
+        platform: str,
+        external_id: int,
+        username: str,
+        lang: str,
+        web_login: str,
+        web_password: str,
+    ) -> bool:
+        async with async_session() as session:
+            user = await session.get(User, user_id)
+            if not user:
+                return False
+
+            if platform in ("tg", "discord"):
+                user.platform = platform
+            user.external_id = external_id
+            user.username = username.strip() or None
+            if lang in ("ru", "en"):
+                user.lang = lang
+
+            clean_login = web_login.strip() or None
+            if clean_login != user.web_login:
+                # Проверяем, не занят ли логин другим пользователем
+                if clean_login:
+                    exists = (
+                        await session.execute(
+                            select(User).where(User.web_login == clean_login, User.id != user_id)
+                        )
+                    ).scalar_one_or_none()
+                    if exists:
+                        return False
+                user.web_login = clean_login
+
+            if web_password and web_password.strip():
+                user.web_password_hash = hash_password(web_password.strip())
+
+            await session.commit()
+            return True
+
+
 
 user_service = UserService()

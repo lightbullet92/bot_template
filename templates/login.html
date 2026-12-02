@@ -1,16 +1,24 @@
 {% extends "base.html" %}
+{% from "partials/macros.html" import alert_error %}
+
 {% block content %}
-<div class="card" style="max-width: 380px; margin: 60px auto;">
+<div class="card" style="max-width: 400px; margin: 60px auto;">
     <h2 style="margin-bottom: 16px;">{{ t('web.login.header', request) }}</h2>
-    {% if error %}
-    <p style="color: var(--danger); margin-bottom: 12px;">{{ t('web.login.error', request) }}</p>
-    {% endif %}
+
+    {% if error %}{{ alert_error(t('web.login.error', request)) }}{% endif %}
+
     <form method="post" action="/login">
         <label>{{ t('web.login.username', request) }}</label>
-        <input type="text" name="username" required>
+        <input type="text" name="username" required autofocus>
+
         <label>{{ t('web.login.password', request) }}</label>
         <input type="password" name="password" required>
+
         <button type="submit" class="btn" style="width: 100%;">{{ t('web.login.submit', request) }}</button>
     </form>
+
+    <div style="margin-top: 14px; text-align: right;">
+        <a href="/lang/ru">RU</a> | <a href="/lang/en">EN</a>
+    </div>
 </div>
 {% endblock %}

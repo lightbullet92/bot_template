@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% from "partials/macros.html" import status_badge, alert_success, alert_error %}
+
 {% block content %}
 <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
@@ -7,36 +9,19 @@
             <small style="color: var(--muted);">sources/bots/{{ bot.bot_id }}.py</small>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;">
-            <span class="badge {{ 'badge-on' if bot.is_running else 'badge-off' }}">
-                {{ t('web.dashboard.status_on' if bot.is_running else 'web.dashboard.status_off', request) }}
-            </span>
+            {{ status_badge(bot.is_running, request) }}
             <a href="/" class="btn" style="text-decoration: none; background: var(--muted);">{{ t('web.common.back', request) }}</a>
         </div>
     </div>
 
-    {% if saved %}
-    <div style="background: #dcfce7; color: var(--success); padding: 10px 14px; border-radius: 6px; margin-bottom: 14px;">
-        ✅ OK
-    </div>
-    {% endif %}
-
-    {% if bot.last_error %}
-    <div style="background: #fee2e2; color: var(--danger); padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; word-break: break-word;">
-        ⚠ {{ bot.last_error }}
-    </div>
-    {% endif %}
+    {% if saved %}{{ alert_success('✅ OK') }}{% endif %}
+    {% if bot.last_error %}{{ alert_error('⚠ ' + bot.last_error) }}{% endif %}
 
     <form method="post" action="/custom-bot/edit">
         <input type="hidden" name="bot_id" value="{{ bot.bot_id }}">
-        <textarea
-            id="code-editor"
-            name="code"
-            rows="24"
-            spellcheck="false"
-            style="width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: #1e293b; color: #f8fafc; tab-size: 4;"
-        >{{ code }}</textarea>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
+        <textarea id="code-editor" name="code" rows="24" spellcheck="false"
+                  style="width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: #1e293b; color: #f8fafc; tab-size: 4;">{{ code }}</textarea>
+        <div style="margin-top: 14px;">
             <button type="submit" class="btn btn-success">{{ t('web.common.save', request) }}</button>
         </div>
     </form>
@@ -46,15 +31,16 @@
         <button type="submit" class="btn btn-danger">{{ t('web.common.delete', request) }}</button>
     </form>
 </div>
+{% endblock %}
 
+{% block scripts %}
 <script>
     document.getElementById("code-editor").addEventListener("keydown", function (e) {
         if (e.key === "Tab") {
             e.preventDefault();
-            const start = this.selectionStart;
-            const end = this.selectionEnd;
-            this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
-            this.selectionStart = this.selectionEnd = start + 4;
+            const s = this.selectionStart, end = this.selectionEnd;
+            this.value = this.value.substring(0, s) + "    " + this.value.substring(end);
+            this.selectionStart = this.selectionEnd = s + 4;
         }
     });
 </script>

@@ -8,6 +8,7 @@ REQUIRED_DIRS = [
     "locales/ru",
     "locales/en",
     "templates",
+    "templates/partials",
     "core/database",
     "core/services",
     "core/services/custom_bots",
@@ -51,6 +52,9 @@ REQUIRED_FILES = [
     "templates/broadcast.html",
     "templates/logs.html",
     "templates/settings.html",
+    "templates/partials/header.html",
+    "templates/partials/footer.html",
+    "templates/partials/macros.html",
     "frontend/styles/main.css",
     "frontend/app.py",
 ]
@@ -95,8 +99,7 @@ async def main() -> int:
     errors = 0
     print("=== 1. Проверка директорий ===")
     for d in REQUIRED_DIRS:
-        exists = Path(d).is_dir()
-        if not exists:
+        if not Path(d).is_dir():
             errors += 1
             print_status(False, f"Папка отсутствует: {d}")
     if errors == 0:

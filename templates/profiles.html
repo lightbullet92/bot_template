@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% block content %}
+{% from "partials/macros.html" import status_badge %}
 
+{% block content %}
 <!-- Создание пользователя вручную -->
 <div class="card">
     <h3 style="margin-bottom: 12px;">{{ t('web.profiles.add_user', request) }}</h3>
@@ -48,8 +49,7 @@
             <small style="color: var(--muted); display: block; margin-bottom: 6px;">{{ t('web.profiles.assign_roles', request) }}</small>
             {% for r in all_roles %}
             <label style="margin-right: 12px; font-size: 13px;">
-                <input type="checkbox" name="role_ids" value="{{ r.id }}" {% if r.name == 'user' %}checked{% endif %}>
-                {{ r.name }}
+                <input type="checkbox" name="role_ids" value="{{ r.id }}" {% if r.name == 'user' %}checked{% endif %}> {{ r.name }}
             </label>
             {% endfor %}
         </div>
@@ -63,22 +63,18 @@
     <h3 style="margin-bottom: 16px;">{{ t('web.nav.profiles', request) }}</h3>
 
     <form method="get" action="/profiles" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center;">
-        <input type="text" name="q" value="{{ filters.q }}" placeholder="{{ t('web.profiles.search_placeholder', request) }}"
-               style="width: 240px; margin: 0;">
-
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="{{ t('web.profiles.search_placeholder', request) }}" style="width: 240px; margin: 0;">
         <select name="platform" style="width: auto; margin: 0;">
             <option value="">{{ t('web.profiles.all_platforms', request) }}</option>
             <option value="tg" {% if filters.platform == 'tg' %}selected{% endif %}>Telegram</option>
             <option value="discord" {% if filters.platform == 'discord' %}selected{% endif %}>Discord</option>
         </select>
-
         <select name="role_id" style="width: auto; margin: 0;">
             <option value="">{{ t('web.profiles.all_roles', request) }}</option>
             {% for r in all_roles %}
             <option value="{{ r.id }}" {% if filters.role_id == (r.id | string) %}selected{% endif %}>{{ r.name }}</option>
             {% endfor %}
         </select>
-
         <button type="submit" class="btn">{{ t('web.common.search', request) }}</button>
         {% if filters.q or filters.platform or filters.role_id %}
         <a href="/profiles" class="btn" style="text-decoration: none; background: var(--muted);">{{ t('web.common.reset', request) }}</a>
@@ -98,16 +94,28 @@
         </thead>
         <tbody>
             {% for u in users %}
-            {% set user_role_ids = u.roles | map(attribute='id') | list %}
-            {% set user_group_ids = u.groups | map(attribute='id') | list %}
+            {% set u_roles = u.roles | map(attribute='id') | list %}
+            {% set u_groups = u.groups | map(attribute='id') | list %}
             <tr>
                 <td>
                     <strong>#{{ u.id }}</strong> · <span class="badge" style="background: #e2e8f0;">{{ u.platform }}</span><br>
                     <strong>{{ u.username or t('web.profiles.no_name', request) }}</strong><br>
                     <small style="color: var(--muted);">ID: {{ u.external_id }}</small>
-                    {% if u.web_login %}
-                    <br><small style="color: var(--primary);">Web: <strong>{{ u.web_login }}</strong></small>
-                    {% endif %}
+                    {% if u.web_login %}<br><small style="color: var(--primary);">Web: <strong>{{ u.web_login }}</strong></small>{% endif %}
+
+                    <details style="margin-top: 8px;">
+                        <summary style="cursor: pointer; font-size: 12px; color: var(--primary); user-select: none;">✏️ Edit</summary>
+                        <div style="margin-top: 8px; padding: 8px; background: var(--bg); border-radius: 6px; min-width: 200px;">
+                            <select form="form-{{ u.id }}" name="platform" style="padding: 4px; margin: 2px 0 6px; font-size: 12px;">
+                                <option value="tg" {% if u.platform == 'tg' %}selected{% endif %}>Telegram</option>
+                                <option value="discord" {% if u.platform == 'discord' %}selected{% endif %}>Discord</option>
+                            </select>
+                            <input form="form-{{ u.id }}" type="text" name="external_id" value="{{ u.external_id }}" pattern="[0-9]+" required style="padding: 4px; margin: 2px 0 6px; font-size: 12px;">
+                            <input form="form-{{ u.id }}" type="text" name="username" value="{{ u.username or '' }}" placeholder="@username" style="padding: 4px; margin: 2px 0 6px; font-size: 12px;">
+                            <input form="form-{{ u.id }}" type="text" name="web_login" value="{{ u.web_login or '' }}" placeholder="Web login" style="padding: 4px; margin: 2px 0 6px; font-size: 12px;">
+                            <input form="form-{{ u.id }}" type="password" name="web_password" placeholder="New password" style="padding: 4px; margin: 0; font-size: 12px;">
+                        </div>
+                    </details>
                 </td>
 
                 <td>
@@ -116,21 +124,16 @@
                             <small style="color: var(--muted); display: block;">{{ t('web.profiles.roles_label', request) }}</small>
                             {% for r in all_roles %}
                             <label style="margin-right: 10px; font-size: 13px; white-space: nowrap;">
-                                <input type="checkbox" name="role_ids" value="{{ r.id }}"
-                                       {% if r.id in user_role_ids %}checked{% endif %}>
-                                {{ r.name }}
+                                <input type="checkbox" name="role_ids" value="{{ r.id }}" {% if r.id in u_roles %}checked{% endif %}> {{ r.name }}
                             </label>
                             {% endfor %}
                         </div>
-
                         {% if all_groups %}
                         <div>
                             <small style="color: var(--muted); display: block;">{{ t('web.profiles.groups_label', request) }}</small>
                             {% for g in all_groups %}
                             <label style="margin-right: 10px; font-size: 13px; white-space: nowrap;">
-                                <input type="checkbox" name="group_ids" value="{{ g.id }}"
-                                       {% if g.id in user_group_ids %}checked{% endif %}>
-                                {{ g.name }}
+                                <input type="checkbox" name="group_ids" value="{{ g.id }}" {% if g.id in u_groups %}checked{% endif %}> {{ g.name }}
                             </label>
                             {% endfor %}
                         </div>
@@ -154,11 +157,13 @@
                 <td>
                     <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                         <button type="submit" form="form-{{ u.id }}" class="btn">{{ t('web.common.save', request) }}</button>
-
                         <form method="post" action="/profiles/{{ u.id }}/ban">
                             <button type="submit" class="btn {{ 'btn-success' if u.is_banned else 'btn-danger' }}">
                                 {{ t('web.profiles.unban' if u.is_banned else 'web.profiles.ban', request) }}
                             </button>
+                        </form>
+                        <form method="post" action="/profiles/{{ u.id }}/delete" onsubmit="return confirm('Delete #{{ u.id }}?');">
+                            <button type="submit" class="btn btn-danger" style="background: #64748b;">{{ t('web.common.delete', request) }}</button>
                         </form>
                     </div>
                 </td>

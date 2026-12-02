@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+
 {% block content %}
 <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
@@ -6,7 +7,6 @@
             <h3>{{ t('web.logs.header', request) }}</h3>
             <small style="color: var(--muted);">{{ t('web.logs.subtitle', request) }}</small>
         </div>
-
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <select id="level-filter" style="width: auto; margin: 0; padding: 6px 10px;">
                 <option value="">{{ t('web.logs.all_levels', request) }}</option>
@@ -14,17 +14,11 @@
                 <option value="WARNING">WARNING</option>
                 <option value="ERROR">ERROR</option>
             </select>
-
             <label style="font-size: 13px; display: flex; align-items: center; gap: 4px; cursor: pointer;">
                 <input type="checkbox" id="auto-refresh" checked> {{ t('web.logs.auto_refresh', request) }}
             </label>
-
             <button type="button" id="btn-refresh" class="btn">{{ t('web.common.refresh', request) }}</button>
-
-            <a id="btn-download" href="/logs/download" class="btn btn-success" style="text-decoration: none;">
-                {{ t('web.logs.download', request) }}
-            </a>
-
+            <a id="btn-download" href="/logs/download" class="btn btn-success" style="text-decoration: none;">{{ t('web.logs.download', request) }}</a>
             <form method="post" action="/logs/clear" style="margin: 0;">
                 <button type="submit" class="btn btn-danger">{{ t('web.common.clear', request) }}</button>
             </form>
@@ -36,69 +30,35 @@
         {{ t('web.logs.loading', request) }}
     </div>
 </div>
+{% endblock %}
 
+{% block scripts %}
 <script>
     const container = document.getElementById("log-container");
     const levelSelect = document.getElementById("level-filter");
     const autoCheckbox = document.getElementById("auto-refresh");
-    const refreshBtn = document.getElementById("btn-refresh");
     const downloadBtn = document.getElementById("btn-download");
-
-    const levelColors = {
-        "INFO": "#38bdf8",
-        "WARNING": "#facc15",
-        "ERROR": "#f87171",
-        "CRITICAL": "#ef4444"
-    };
-
-    function escapeHtml(str) {
-        return str
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;");
-    }
-
-    function updateDownloadLink() {
-        const level = levelSelect.value;
-        downloadBtn.href = level ? `/logs/download?level=${encodeURIComponent(level)}` : "/logs/download";
-    }
+    const levelColors = { INFO: "#38bdf8", WARNING: "#facc15", ERROR: "#f87171", CRITICAL: "#ef4444" };
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
     async function fetchLogs() {
-        const level = levelSelect.value;
-        updateDownloadLink();
-        const wasAtBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 40;
-
+        const lvl = levelSelect.value;
+        downloadBtn.href = lvl ? `/logs/download?level=${encodeURIComponent(lvl)}` : "/logs/download";
+        const atBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 40;
         try {
-            const resp = await fetch(`/logs/api?level=${encodeURIComponent(level)}`);
+            const resp = await fetch(`/logs/api?level=${encodeURIComponent(lvl)}`);
             if (!resp.ok) return;
             const data = await resp.json();
-
-            if (!data.logs.length) {
-                container.innerHTML = '<span style="color: #64748b;">---</span>';
-                return;
-            }
-
-            container.innerHTML = data.logs.map(item => {
-                const color = levelColors[item.level] || "#94a3b8";
-                return `<div><span style="color: #64748b;">[${item.time}]</span> <strong style="color: ${color};">[${item.level}]</strong> <span style="color: #a78bfa;">(${escapeHtml(item.logger)})</span>: ${escapeHtml(item.message)}</div>`;
-            }).join("");
-
-            if (wasAtBottom) {
-                container.scrollTop = container.scrollHeight;
-            }
-        } catch (e) {
-            console.error(e);
-        }
+            container.innerHTML = data.logs.length
+                ? data.logs.map(i => `<div><span style="color:#64748b">[${i.time}]</span> <strong style="color:${levelColors[i.level] || '#94a3b8'}">[${i.level}]</strong> <span style="color:#a78bfa">(${esc(i.logger)})</span>: ${esc(i.message)}</div>`).join("")
+                : '<span style="color:#64748b">---</span>';
+            if (atBottom) container.scrollTop = container.scrollHeight;
+        } catch (e) { console.error(e); }
     }
 
     levelSelect.addEventListener("change", fetchLogs);
-    refreshBtn.addEventListener("click", fetchLogs);
-
+    document.getElementById("btn-refresh").addEventListener("click", fetchLogs);
     fetchLogs();
-    setInterval(() => {
-        if (autoCheckbox.checked) {
-            fetchLogs();
-        }
-    }, 2000);
+    setInterval(() => { if (autoCheckbox.checked) fetchLogs(); }, 2000);
 </script>
 {% endblock %}

@@ -9,31 +9,13 @@
     {% endfor %}
 </head>
 <body>
-    {% if request.session.get('authenticated') %}
-    {% set perms = request.state.perms %}
-    <header>
-        <div class="nav">
-            <div>
-                {% if 'web.dashboard' in perms %}<a href="/">{{ t('web.nav.dashboard', request) }}</a>{% endif %}
-                {% if 'web.profiles' in perms %}<a href="/profiles">{{ t('web.nav.profiles', request) }}</a>{% endif %}
-                {% if 'web.access' in perms %}<a href="/access">{{ t('web.nav.access', request) }}</a>{% endif %}
-                {% if 'web.broadcast' in perms %}<a href="/broadcast">{{ t('web.nav.broadcast', request) }}</a>{% endif %}
-                {% if 'web.logs' in perms %}<a href="/logs">{{ t('web.nav.logs', request) }}</a>{% endif %}
-                {% if 'web.settings' in perms %}<a href="/settings">{{ t('web.nav.settings', request) }}</a>{% endif %}
-            </div>
-            <div>
-                <span style="color: var(--muted); font-size: 13px; margin-right: 12px;">
-                    👤 {{ request.session.get('user') }}
-                </span>
-                <a href="/lang/ru">RU</a>
-                <a href="/lang/en">EN</a>
-                <a href="/logout" style="color: var(--danger);">{{ t('web.nav.logout', request) }}</a>
-            </div>
-        </div>
-    </header>
-    {% endif %}
+    {% include "partials/header.html" %}
+
     <main class="container">
         {% block content %}{% endblock %}
     </main>
+
+    {% include "partials/footer.html" %}
+    {% block scripts %}{% endblock %}
 </body>
 </html>

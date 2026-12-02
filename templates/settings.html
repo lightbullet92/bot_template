@@ -1,29 +1,23 @@
 {% extends "base.html" %}
+{% from "partials/macros.html" import alert_success %}
+
 {% block content %}
 <div class="card">
     <h3 style="margin-bottom: 16px;">{{ t('web.nav.settings', request) }}</h3>
 
-    {% if saved %}
-    <div style="background: #dcfce7; color: var(--success); padding: 10px 14px; border-radius: 6px; margin-bottom: 16px;">
-        {{ t('web.settings.saved_msg', request) }}
-    </div>
-    {% endif %}
+    {% if saved %}{{ alert_success(t('web.settings.saved_msg', request)) }}{% endif %}
 
-    <p style="margin-bottom: 16px; color: var(--muted);">
-        DB Engine: <strong>{{ cfg.db.db_type }}</strong>
-    </p>
+    <p style="margin-bottom: 16px; color: var(--muted);">DB Engine: <strong>{{ cfg.db.db_type }}</strong></p>
 
     <form method="post" action="/settings">
         <div class="grid">
             <div>
                 <label>Telegram Bot Token</label>
-                <input type="password" name="tg_bot_token"
-                       placeholder="{{ '••••••••' + cfg.api.tg_bot_token[-6:] if cfg.api.tg_bot_token else '---' }}">
+                <input type="password" name="tg_bot_token" placeholder="{{ '••••••••' + cfg.api.tg_bot_token[-6:] if cfg.api.tg_bot_token else '---' }}">
             </div>
             <div>
                 <label>Discord Bot Token</label>
-                <input type="password" name="discord_bot_token"
-                       placeholder="{{ '••••••••' + cfg.api.discord_bot_token[-6:] if cfg.api.discord_bot_token else '---' }}">
+                <input type="password" name="discord_bot_token" placeholder="{{ '••••••••' + cfg.api.discord_bot_token[-6:] if cfg.api.discord_bot_token else '---' }}">
             </div>
         </div>
 
@@ -37,13 +31,11 @@
         <div class="grid">
             <div>
                 <label>{{ t('web.settings.proxy_url', request) }}</label>
-                <input type="text" name="proxy_url" value="{{ cfg.proxy.proxy_url or '' }}"
-                       placeholder="http://127.0.0.1:8080">
+                <input type="text" name="proxy_url" value="{{ cfg.proxy.proxy_url or '' }}" placeholder="http://127.0.0.1:8080">
             </div>
             <div>
                 <label>{{ t('web.settings.no_proxy', request) }}</label>
-                <input type="text" name="no_proxy" value="{{ cfg.noproxy.as_string }}"
-                       placeholder="localhost,127.0.0.1">
+                <input type="text" name="no_proxy" value="{{ cfg.noproxy.as_string }}" placeholder="localhost,127.0.0.1">
             </div>
         </div>
 
@@ -54,8 +46,7 @@
             </div>
             <div>
                 <label>{{ t('web.settings.proxy_pass', request) }}</label>
-                <input type="password" name="proxy_password"
-                       placeholder="{{ '••••••' if cfg.proxy.proxy_password else '---' }}">
+                <input type="password" name="proxy_password" placeholder="{{ '••••••' if cfg.proxy.proxy_password else '---' }}">
             </div>
         </div>
 
@@ -65,9 +56,7 @@
 
 <div class="card">
     <h3 style="margin-bottom: 10px;">{{ t('web.settings.systemd_title', request) }}</h3>
-    <p style="color: var(--muted); font-size: 13px; margin-bottom: 14px;">
-        {{ t('web.settings.systemd_desc', request) }}
-    </p>
+    <p style="color: var(--muted); font-size: 13px; margin-bottom: 14px;">{{ t('web.settings.systemd_desc', request) }}</p>
 
     <form method="post" action="/settings/generate-service">
         <div class="grid">

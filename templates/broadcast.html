@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block content %}
+{% from "partials/macros.html" import status_badge, alert_success %}
 
-<!-- Управление сохраненными чатами и каналами -->
+{% block content %}
 <div class="card">
     <h3 style="margin-bottom: 12px;">Сохраненные группы и каналы</h3>
     <form method="post" action="/broadcast/targets/add" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;">
@@ -32,36 +32,21 @@
     {% endif %}
 </div>
 
-<!-- Форма массовой рассылки -->
 <div class="card">
     <h3 style="margin-bottom: 12px;">{{ t('web.broadcast.header', request) }}</h3>
-
     <div style="display: flex; gap: 12px; margin-bottom: 16px; font-size: 13px;">
-        <span>
-            {{ t('web.broadcast.tg_bot', request) }}
-            <span class="badge {{ 'badge-on' if tg_running else 'badge-off' }}">
-                {{ t('web.dashboard.status_on' if tg_running else 'web.dashboard.status_off', request) }}
-            </span>
-        </span>
-        <span>
-            {{ t('web.broadcast.dc_bot', request) }}
-            <span class="badge {{ 'badge-on' if discord_running else 'badge-off' }}">
-                {{ t('web.dashboard.status_on' if discord_running else 'web.dashboard.status_off', request) }}
-            </span>
-        </span>
+        <span>{{ t('web.broadcast.tg_bot', request) }} {{ status_badge(tg_running, request) }}</span>
+        <span>{{ t('web.broadcast.dc_bot', request) }} {{ status_badge(discord_running, request) }}</span>
     </div>
 
     {% if status.is_running %}
     <div style="background: #e0f2fe; color: #0369a1; padding: 12px 14px; border-radius: 6px; margin-bottom: 16px;">
         ⏳ {{ t('web.broadcast.in_progress', request) }} <strong>{{ status.sent + status.failed }}</strong>
         {{ t('web.broadcast.of', request) }} <strong>{{ status.total }}</strong>
-        ({{ t('web.broadcast.errors', request) }} {{ status.failed }}).
-        <a href="/broadcast">{{ t('web.common.refresh', request) }}</a>
+        ({{ t('web.broadcast.errors', request) }} {{ status.failed }}). <a href="/broadcast">{{ t('web.common.refresh', request) }}</a>
     </div>
     {% elif status.last_summary %}
-    <div style="background: #dcfce7; color: var(--success); padding: 12px 14px; border-radius: 6px; margin-bottom: 16px;">
-        ✅ {{ status.last_summary }}
-    </div>
+        {{ alert_success('✅ ' + status.last_summary) }}
     {% endif %}
 
     <form method="post" action="/broadcast/send">
@@ -74,7 +59,6 @@
                     <option value="discord">{{ t('web.broadcast.only_dc', request) }}</option>
                 </select>
             </div>
-
             <div>
                 <label>{{ t('web.common.lang', request) }}</label>
                 <select name="lang">
@@ -90,32 +74,25 @@
                 <label>{{ t('web.broadcast.filter_role', request) }}</label>
                 <select name="role_id">
                     <option value="">{{ t('web.profiles.all_roles', request) }}</option>
-                    {% for r in roles %}
-                    <option value="{{ r.id }}">{{ r.name }}</option>
-                    {% endfor %}
+                    {% for r in roles %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
                 </select>
             </div>
-
             <div>
                 <label>{{ t('web.broadcast.filter_group', request) }}</label>
                 <select name="group_id">
                     <option value="">{{ t('web.broadcast.all_groups', request) }}</option>
-                    {% for g in groups %}
-                    <option value="{{ g.id }}">{{ g.name }}</option>
-                    {% endfor %}
+                    {% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}
                 </select>
             </div>
         </div>
 
-        <!-- Выбор сохраненных групп/каналов галочками -->
         {% if targets %}
         <div style="margin-bottom: 14px;">
             <label style="display: block; margin-bottom: 6px;">Выбрать из сохраненных групп/каналов:</label>
             <div style="display: flex; flex-wrap: wrap; gap: 12px;">
                 {% for item in targets %}
                 <label style="font-size: 13px; cursor: pointer;">
-                    <input type="checkbox" name="target_ids" value="{{ item.id }}">
-                    [{{ item.platform }}] {{ item.title }}
+                    <input type="checkbox" name="target_ids" value="{{ item.id }}"> [{{ item.platform }}] {{ item.title }}
                 </label>
                 {% endfor %}
             </div>
@@ -126,19 +103,13 @@
             <label>{{ t('web.broadcast.target_chats', request) }}</label>
             <input type="text" name="raw_chats" placeholder="tg:-1001234567890, discord:123456789012345678">
             <label style="display: block; margin-bottom: 14px; font-size: 13px;">
-                <input type="checkbox" name="only_chats" value="true">
-                {{ t('web.broadcast.only_chats', request) }}
+                <input type="checkbox" name="only_chats" value="true"> {{ t('web.broadcast.only_chats', request) }}
             </label>
         </div>
 
         <label>{{ t('web.broadcast.msg_text', request) }}</label>
-        <textarea
-            name="text"
-            rows="6"
-            required
-            placeholder="{{ t('web.broadcast.msg_placeholder', request) }}"
-            style="width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; margin: 6px 0 14px; font-family: inherit;"
-        ></textarea>
+        <textarea name="text" rows="6" required placeholder="{{ t('web.broadcast.msg_placeholder', request) }}"
+                  style="width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; margin: 6px 0 14px; font-family: inherit;"></textarea>
 
         <button type="submit" class="btn btn-success" {% if status.is_running %}disabled{% endif %}>
             {{ t('web.broadcast.send_btn', request) }}

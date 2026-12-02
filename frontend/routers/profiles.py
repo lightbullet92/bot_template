@@ -74,16 +74,33 @@ async def create_user(
 @router.post("/{user_id}/access")
 async def update_user_access(
     user_id: int,
+    platform: str = Form("tg"),
+    external_id: int = Form(...),
+    username: str = Form(""),
+    web_login: str = Form(""),
+    web_password: str = Form(""),
     role_ids: list[int] = Form(default=[]),
     group_ids: list[int] = Form(default=[]),
     lang: str = Form("ru"),
 ):
+    await user_service.update_profile(
+        user_id=user_id,
+        platform=platform,
+        external_id=external_id,
+        username=username,
+        lang=lang,
+        web_login=web_login,
+        web_password=web_password,
+    )
     await access_service.set_user_access(user_id, role_ids, group_ids)
-    await user_service.set_language_by_id(user_id, lang)
     return RedirectResponse(url="/profiles", status_code=303)
-
 
 @router.post("/{user_id}/ban")
 async def toggle_user_ban(user_id: int):
     await user_service.toggle_ban(user_id)
+    return RedirectResponse(url="/profiles", status_code=303)
+
+@router.post("/{user_id}/delete")
+async def delete_user(user_id: int):
+    await user_service.delete_user(user_id)
     return RedirectResponse(url="/profiles", status_code=303)
