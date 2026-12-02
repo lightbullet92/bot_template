@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="{{ request.session.get('lang', 'ru') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('web.title', request) }}</title>
+    {% for css in get_css_files() %}
+    <link rel="stylesheet" href="{{ css }}">
+    {% endfor %}
+</head>
+<body>
+    {% if request.session.get('authenticated') %}
+    <header>
+        <div class="nav">
+            <div>
+                <a href="/">{{ t('web.nav.dashboard', request) }}</a>
+                <a href="/profiles">{{ t('web.nav.profiles', request) }}</a>
+                <a href="/access">Доступ</a>
+                <a href="/broadcast">Рассылка</a>
+                <a href="/logs">Логи</a>
+                <a href="/settings">{{ t('web.nav.settings', request) }}</a>
+            </div>
+            <div>
+                <a href="/lang/ru">RU</a>
+                <a href="/lang/en">EN</a>
+                <a href="/logout" style="color: var(--danger);">{{ t('web.nav.logout', request) }}</a>
+            </div>
+        </div>
+    </header>
+    {% endif %}
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

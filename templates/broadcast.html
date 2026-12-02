@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h3 style="margin-bottom: 12px;">Массовая рассылка (Broadcast)</h3>
+
+    <!-- Статус активных ботов -->
+    <div style="display: flex; gap: 12px; margin-bottom: 16px; font-size: 13px;">
+        <span>
+            Telegram бот:
+            <span class="badge {{ 'badge-on' if tg_running else 'badge-off' }}">
+                {{ 'Запущен' if tg_running else 'Остановлен' }}
+            </span>
+        </span>
+        <span>
+            Discord бот:
+            <span class="badge {{ 'badge-on' if discord_running else 'badge-off' }}">
+                {{ 'Запущен' if discord_running else 'Остановлен' }}
+            </span>
+        </span>
+    </div>
+
+    <!-- Прогресс или итог последней рассылки -->
+    {% if status.is_running %}
+    <div style="background: #e0f2fe; color: #0369a1; padding: 12px 14px; border-radius: 6px; margin-bottom: 16px;">
+        ⏳ Идет рассылка: отправлено <strong>{{ status.sent + status.failed }}</strong> из <strong>{{ status.total }}</strong>
+        (ошибок: {{ status.failed }}). <a href="/broadcast">Обновить статус</a>
+    </div>
+    {% elif status.last_summary %}
+    <div style="background: #dcfce7; color: var(--success); padding: 12px 14px; border-radius: 6px; margin-bottom: 16px;">
+        ✅ {{ status.last_summary }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="/broadcast/send"
+          onsubmit="return confirm('Запустить рассылку выбранным пользователям?');">
+        <div class="grid">
+            <div>
+                <label>Платформа получателей</label>
+                <select name="platform">
+                    <option value="">Все платформы (TG + Discord)</option>
+                    <option value="tg">Только Telegram</option>
+                    <option value="discord">Только Discord</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Язык интерфейса пользователя</label>
+                <select name="lang">
+                    <option value="">Любой язык</option>
+                    <option value="ru">Русский (RU)</option>
+                    <option value="en">English (EN)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div>
+                <label>Фильтр по роли</label>
+                <select name="role_id">
+                    <option value="">Все роли</option>
+                    {% for r in roles %}
+                    <option value="{{ r.id }}">{{ r.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label>Фильтр по группе</label>
+                <select name="group_id">
+                    <option value="">Все группы</option>
+                    {% for g in groups %}
+                    <option value="{{ g.id }}">{{ g.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <label>Текст сообщения</label>
+        <textarea
+            name="text"
+            rows="6"
+            required
+            placeholder="Введите текст сообщения для рассылки..."
+            style="width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; margin: 6px 0 14px; font-family: inherit;"
+        ></textarea>
+
+        <button type="submit" class="btn btn-success" {% if status.is_running %}disabled{% endif %}>
+            Отправить рассылку
+        </button>
+    </form>
+</div>
+{% endblock %}

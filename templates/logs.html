@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+        <div>
+            <h3>Живые логи системы</h3>
+            <small style="color: var(--muted);">
+                Запись на диск: <code>data/logs/bot.log</code> (ротация 5×5 МБ) · В окне: последние 500 записей
+            </small>
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <select id="level-filter" style="width: auto; margin: 0; padding: 6px 10px;">
+                <option value="">Все уровни</option>
+                <option value="INFO">INFO</option>
+                <option value="WARNING">WARNING</option>
+                <option value="ERROR">ERROR</option>
+            </select>
+
+            <label style="font-size: 13px; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                <input type="checkbox" id="auto-refresh" checked> Автообновление (2с)
+            </label>
+
+            <button type="button" id="btn-refresh" class="btn">Обновить</button>
+
+            <a id="btn-download" href="/logs/download" class="btn btn-success" style="text-decoration: none;">
+                Скачать .log
+            </a>
+
+            <form method="post" action="/logs/clear" style="margin: 0;"
+                  onsubmit="return confirm('Очистить буфер и текущий файл data/logs/bot.log?');">
+                <button type="submit" class="btn btn-danger">Очистить</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="log-container"
+         style="background: #0f172a; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; padding: 14px; border-radius: 6px; height: 520px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;">
+        Загрузка логов...
+    </div>
+</div>
+
+<script>
+    const container = document.getElementById("log-container");
+    const levelSelect = document.getElementById("level-filter");
+    const autoCheckbox = document.getElementById("auto-refresh");
+    const refreshBtn = document.getElementById("btn-refresh");
+    const downloadBtn = document.getElementById("btn-download");
+
+    const levelColors = {
+        "INFO": "#38bdf8",
+        "WARNING": "#facc15",
+        "ERROR": "#f87171",
+        "CRITICAL": "#ef4444"
+    };
+
+    function escapeHtml(str) {
+        return str
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    }
+
+    function updateDownloadLink() {
+        const level = levelSelect.value;
+        downloadBtn.href = level ? `/logs/download?level=${encodeURIComponent(level)}` : "/logs/download";
+    }
+
+    async function fetchLogs() {
+        const level = levelSelect.value;
+        updateDownloadLink();
+        const wasAtBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 40;
+
+        try {
+            const resp = await fetch(`/logs/api?level=${encodeURIComponent(level)}`);
+            if (!resp.ok) return;
+            const data = await resp.json();
+
+            if (!data.logs.length) {
+                container.innerHTML = '<span style="color: #64748b;">Записей пока нет...</span>';
+                return;
+            }
+
+            container.innerHTML = data.logs.map(item => {
+                const color = levelColors[item.level] || "#94a3b8";
+                return `<div><span style="color: #64748b;">[${item.time}]</span> <strong style="color: ${color};">[${item.level}]</strong> <span style="color: #a78bfa;">(${escapeHtml(item.logger)})</span>: ${escapeHtml(item.message)}</div>`;
+            }).join("");
+
+            if (wasAtBottom) {
+                container.scrollTop = container.scrollHeight;
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    levelSelect.addEventListener("change", fetchLogs);
+    refreshBtn.addEventListener("click", fetchLogs);
+
+    fetchLogs();
+    setInterval(() => {
+        if (autoCheckbox.checked) {
+            fetchLogs();
+        }
+    }, 2000);
+</script>
+{% endblock %}

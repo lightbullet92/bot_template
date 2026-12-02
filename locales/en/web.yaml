@@ -1,0 +1,18 @@
+title: "Bot Control Panel"
+nav:
+  dashboard: "Dashboard"
+  profiles: "Profiles"
+  settings: "Settings"
+  logout: "Logout"
+login:
+  header: "Sign In"
+  username: "Username"
+  password: "Password"
+  submit: "Login"
+  error: "Invalid credentials"
+dashboard:
+  status_on: "Running"
+  status_off: "Stopped"
+  start: "Start"
+  stop: "Stop"
+  autostart: "Autostart on server boot"

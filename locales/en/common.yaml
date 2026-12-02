@@ -1,0 +1,4 @@
+welcome: "Hello, {name}! I run on a unified core for Telegram and Discord.\nCommands: /faq, /lang"
+banned: "⛔ Access to the bot is restricted."
+choose_lang: "Choose interface language:"
+lang_changed: "✅ Language changed to English."

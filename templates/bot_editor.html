@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <div>
+            <h3>Редактор: {{ bot.name }}</h3>
+            <small style="color: var(--muted);">sources/bots/{{ bot.bot_id }}.py</small>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <span class="badge {{ 'badge-on' if bot.is_running else 'badge-off' }}">
+                {{ t('web.dashboard.status_on' if bot.is_running else 'web.dashboard.status_off', request) }}
+            </span>
+            <a href="/" class="btn" style="text-decoration: none; background: var(--muted);">← Назад</a>
+        </div>
+    </div>
+
+    {% if saved %}
+    <div style="background: #dcfce7; color: var(--success); padding: 10px 14px; border-radius: 6px; margin-bottom: 14px;">
+        Файл сохранен и модуль перезагружен.
+    </div>
+    {% endif %}
+
+    {% if bot.last_error %}
+    <div style="background: #fee2e2; color: var(--danger); padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; word-break: break-word;">
+        ⚠ Ошибка в коде или при запуске: {{ bot.last_error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="/custom-bot/edit">
+        <input type="hidden" name="bot_id" value="{{ bot.bot_id }}">
+        <textarea
+            id="code-editor"
+            name="code"
+            rows="24"
+            spellcheck="false"
+            style="width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: #1e293b; color: #f8fafc; tab-size: 4;"
+        >{{ code }}</textarea>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
+            <button type="submit" class="btn btn-success">Сохранить и перезагрузить</button>
+        </div>
+    </form>
+
+    <form method="post" action="/custom-bot/delete" style="margin-top: 12px; text-align: right;"
+          onsubmit="return confirm('Удалить файл бота {{ bot.file_name }} безвозвратно?');">
+        <input type="hidden" name="bot_id" value="{{ bot.bot_id }}">
+        <button type="submit" class="btn btn-danger">Удалить бота</button>
+    </form>
+</div>
+
+<script>
+    document.getElementById("code-editor").addEventListener("keydown", function (e) {
+        if (e.key === "Tab") {
+            e.preventDefault();
+            const start = this.selectionStart;
+            const end = this.selectionEnd;
+            this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
+            this.selectionStart = this.selectionEnd = start + 4;
+        }
+    });
+</script>
+{% endblock %}

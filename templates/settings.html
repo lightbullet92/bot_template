@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h3 style="margin-bottom: 16px;">{{ t('web.nav.settings', request) }}</h3>
+
+    {% if saved %}
+    <div style="background: #dcfce7; color: var(--success); padding: 10px 14px; border-radius: 6px; margin-bottom: 16px;">
+        Настройки сохранены в .env.
+    </div>
+    {% endif %}
+
+    <p style="margin-bottom: 16px; color: var(--muted);">
+        DB Engine: <strong>{{ cfg.db.db_type }}</strong>
+    </p>
+
+    <form method="post" action="/settings">
+        <div class="grid">
+            <div>
+                <label>Telegram Bot Token</label>
+                <input type="password" name="tg_bot_token"
+                       placeholder="{{ '••••••••' + cfg.api.tg_bot_token[-6:] if cfg.api.tg_bot_token else 'Не задан' }}">
+            </div>
+            <div>
+                <label>Discord Bot Token</label>
+                <input type="password" name="discord_bot_token"
+                       placeholder="{{ '••••••••' + cfg.api.discord_bot_token[-6:] if cfg.api.discord_bot_token else 'Не задан' }}">
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 16px 0;">
+
+        <label style="display: block; margin-bottom: 12px;">
+            <input type="checkbox" name="use_proxy" value="true" {% if cfg.proxy.use_proxy %}checked{% endif %}>
+            Использовать Proxy
+        </label>
+
+        <div class="grid">
+            <div>
+                <label>Proxy URL (без логина/пароля)</label>
+                <input type="text" name="proxy_url" value="{{ cfg.proxy.proxy_url or '' }}"
+                       placeholder="http://127.0.0.1:8080">
+            </div>
+            <div>
+                <label>No Proxy (исключения через запятую)</label>
+                <input type="text" name="no_proxy" value="{{ cfg.proxy.no_proxy }}"
+                       placeholder="localhost,127.0.0.1">
+            </div>
+        </div>
+
+        <div class="grid">
+            <div>
+                <label>Proxy Логин</label>
+                <input type="text" name="proxy_user" value="{{ cfg.proxy.proxy_user or '' }}" placeholder="user">
+            </div>
+            <div>
+                <label>Proxy Пароль</label>
+                <input type="password" name="proxy_password"
+                       placeholder="{{ '••••••' if cfg.proxy.proxy_password else 'Не задан' }}">
+            </div>
+        </div>
+
+        <button type="submit" class="btn">Сохранить настройки</button>
+    </form>
+</div>
+
+<!-- Генератор systemd .service файла -->
+<div class="card">
+    <h3 style="margin-bottom: 10px;">Генерация Linux Systemd (.service)</h3>
+    <p style="color: var(--muted); font-size: 13px; margin-bottom: 14px;">
+        Сформирует unit-файл с текущими путями проекта и переменными <code>NO_PROXY</code>.
+    </p>
+
+    <form method="post" action="/settings/generate-service">
+        <div class="grid">
+            <div>
+                <label>Имя сервиса</label>
+                <input type="text" name="service_name" value="bot_project" required>
+            </div>
+            <div>
+                <label>Пользователь ОС (оставьте пустым для текущего)</label>
+                <input type="text" name="system_user" placeholder="root / ubuntu">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success">Сгенерировать и скачать .service</button>
+    </form>
+</div>
+{% endblock %}

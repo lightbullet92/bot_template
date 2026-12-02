@@ -1,0 +1,30 @@
+# --- Виртуальное окружение и кэш Python ---
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Секреты и локальные конфиги ---
+.env
+.env.local
+*.service
+
+# --- Локальные данные, БД и логи ---
+data/
+*.sqlite
+*.sqlite3
+*.db
+*.log
+
+# --- Пользовательские боты (создаются в каждом проекте индивидуально) ---
+sources/
+
+# --- IDE и системные файлы ---
+.idea/
+.DS_Store
+Thumbs.db

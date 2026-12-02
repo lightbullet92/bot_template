@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Формы создания -->
+<div class="grid">
+    <div class="card">
+        <h3 style="margin-bottom: 12px;">Создать роль</h3>
+        <form method="post" action="/access/roles/create">
+            <input type="text" name="name" placeholder="Название (напр. moderator)" required>
+            <input type="text" name="description" placeholder="Описание">
+            <button type="submit" class="btn">Добавить роль</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 12px;">Создать группу</h3>
+        <form method="post" action="/access/groups/create">
+            <input type="text" name="name" placeholder="Название (напр. vip_users)" required>
+            <input type="text" name="description" placeholder="Описание">
+            <button type="submit" class="btn">Добавить группу</button>
+        </form>
+    </div>
+</div>
+
+<!-- Списки существующих ролей и групп -->
+<div class="grid">
+    <div class="card">
+        <h4 style="margin-bottom: 10px;">Существующие роли</h4>
+        {% for r in roles %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border);">
+            <span>
+                <strong>{{ r.name }}</strong>
+                <small style="color: var(--muted);">{{ r.description or '' }}</small>
+            </span>
+            {% if r.name != 'user' %}
+            <form method="post" action="/access/roles/{{ r.id }}/delete" onsubmit="return confirm('Удалить роль {{ r.name }}?');">
+                <button type="submit" class="btn btn-danger" style="padding: 3px 8px; font-size: 12px;">✕</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h4 style="margin-bottom: 10px;">Существующие группы</h4>
+        {% if groups %}
+            {% for g in groups %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border);">
+                <span>
+                    <strong>{{ g.name }}</strong>
+                    <small style="color: var(--muted);">{{ g.description or '' }}</small>
+                </span>
+                <form method="post" action="/access/groups/{{ g.id }}/delete" onsubmit="return confirm('Удалить группу {{ g.name }}?');">
+                    <button type="submit" class="btn btn-danger" style="padding: 3px 8px; font-size: 12px;">✕</button>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: var(--muted); font-size: 13px;">Группы еще не созданы.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Матрица разрешений -->
+<div class="card" style="overflow-x: auto;">
+    <h3 style="margin-bottom: 16px;">Матрица разрешений</h3>
+    <form method="post" action="/access/matrix">
+        <table>
+            <thead>
+                <tr>
+                    <th>Функция / Модуль</th>
+                    {% for r in roles %}
+                    <th style="text-align: center;">[Роль] {{ r.name }}</th>
+                    {% endfor %}
+                    {% for g in groups %}
+                    <th style="text-align: center;">[Группа] {{ g.name }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for feat_key, feat_label in features.items() %}
+                <tr>
+                    <td>
+                        <strong>{{ feat_label }}</strong><br>
+                        <small style="color: var(--muted);">{{ feat_key }}</small>
+                    </td>
+                    {% for r in roles %}
+                    <td style="text-align: center;">
+                        <input type="checkbox" name="perms" value="role:{{ r.id }}:{{ feat_key }}"
+                               {% if ('role', r.id, feat_key) in active_set %}checked{% endif %}>
+                    </td>
+                    {% endfor %}
+                    {% for g in groups %}
+                    <td style="text-align: center;">
+                        <input type="checkbox" name="perms" value="group:{{ g.id }}:{{ feat_key }}"
+                               {% if ('group', g.id, feat_key) in active_set %}checked{% endif %}>
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <button type="submit" class="btn" style="margin-top: 16px;">Сохранить матрицу</button>
+    </form>
+</div>
+
+{% endblock %}

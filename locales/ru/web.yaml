@@ -1,0 +1,18 @@
+title: "Панель управления ботами"
+nav:
+  dashboard: "Управление"
+  profiles: "Профили"
+  settings: "Настройки"
+  logout: "Выйти"
+login:
+  header: "Вход в систему"
+  username: "Логин"
+  password: "Пароль"
+  submit: "Войти"
+  error: "Неверный логин или пароль"
+dashboard:
+  status_on: "Работает"
+  status_off: "Остановлен"
+  start: "Запустить"
+  stop: "Остановить"
+  autostart: "Автозапуск при старте сервера"

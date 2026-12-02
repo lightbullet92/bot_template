@@ -1,0 +1,59 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "1. Setup: Create venv & Install dependencies",
+            "type": "shell",
+            "windows": {
+                "command": "python -m venv .venv; .\\.venv\\Scripts\\python.exe -m pip install --upgrade pip; .\\.venv\\Scripts\\pip.exe install -r requirements.txt"
+            },
+            "linux": {
+                "command": "python3 -m venv .venv && ./.venv/bin/python -m pip install --upgrade pip && ./.venv/bin/pip install -r requirements.txt"
+            },
+            "osx": {
+                "command": "python3 -m venv .venv && ./.venv/bin/python -m pip install --upgrade pip && ./.venv/bin/pip install -r requirements.txt"
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
+        },
+        {
+            "label": "2. Update: Install requirements",
+            "type": "shell",
+            "windows": {
+                "command": ".\\.venv\\Scripts\\pip.exe install -r requirements.txt"
+            },
+            "linux": {
+                "command": "./.venv/bin/pip install -r requirements.txt"
+            },
+            "osx": {
+                "command": "./.venv/bin/pip install -r requirements.txt"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "3. Run: Start Bot & Web Panel",
+            "type": "shell",
+            "windows": {
+                "command": ".\\.venv\\Scripts\\python.exe main.py"
+            },
+            "linux": {
+                "command": "./.venv/bin/python main.py"
+            },
+            "osx": {
+                "command": "./.venv/bin/python main.py"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            }
+        }
+    ]
+}
