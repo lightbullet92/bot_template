@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
@@ -57,6 +58,7 @@ async def lifespan(app: FastAPI):
 
     await custom_bot_manager.stop_all()
     await bot_manager.stop_all()
+    os._exit(0)
 
 
 app = FastAPI(title="Bot Control Panel", lifespan=lifespan)

@@ -1,4 +1,5 @@
 import getpass
+import os
 from pathlib import Path
 from string import Template
 from fastapi import APIRouter, Request, Depends, Form
@@ -6,12 +7,12 @@ from fastapi.responses import RedirectResponse, Response
 
 from config import settings
 from core.services.env_service import update_env
-from frontend.dependencies import require_auth
 from frontend.dependencies import require_web_perm
 
 router = APIRouter(prefix="/settings", dependencies=[Depends(require_web_perm("web.settings"))])
 
 SERVICE_TEMPLATE_PATH = Path("core/templates/systemd.service.tpl")
+
 
 @router.get("/")
 async def settings_page(request: Request):
@@ -23,6 +24,7 @@ async def settings_page(request: Request):
             "saved": request.query_params.get("saved") == "1",
         },
     )
+
 
 @router.post("/")
 async def save_settings(
@@ -37,13 +39,16 @@ async def save_settings(
     settings.proxy.use_proxy = use_proxy
     settings.proxy.proxy_url = proxy_url.strip() or None
     settings.proxy.proxy_user = proxy_user.strip() or None
-    settings.proxy.no_proxy = no_proxy.strip() or "localhost,127.0.0.1"
+    settings.noproxy.no_proxy = no_proxy.strip() or "localhost,127.0.0.1"
+
+    os.environ["NO_PROXY"] = settings.noproxy.as_string
+    os.environ["no_proxy"] = settings.noproxy.as_string
 
     env_updates = {
         "USE_PROXY": use_proxy,
         "PROXY_URL": settings.proxy.proxy_url or "",
         "PROXY_USER": settings.proxy.proxy_user or "",
-        "NO_PROXY": settings.proxy.no_proxy,
+        "NO_PROXY": settings.noproxy.as_string,
     }
 
     if proxy_password.strip():
@@ -61,6 +66,7 @@ async def save_settings(
     update_env(env_updates)
     return RedirectResponse(url="/settings?saved=1", status_code=303)
 
+
 @router.post("/generate-service")
 async def generate_systemd_service(
     service_name: str = Form("bot_project"),
@@ -75,10 +81,9 @@ async def generate_systemd_service(
         description=f"Unified Telegram & Discord Bot Service ({clean_name})",
         user=user,
         work_dir=str(work_dir),
-        no_proxy=settings.proxy.no_proxy,
+        no_proxy=settings.noproxy.as_string,
     )
 
-    # Сохраняем копию в корень проекта и отдаем файл на скачивание
     Path(f"{clean_name}.service").write_text(content, encoding="utf-8")
 
     return Response(

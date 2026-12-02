@@ -81,7 +81,7 @@ class LogService:
             pass
 
     def install(self):
-        """Подключает RotatingFileHandler и перехватчики ко всем логгерам."""
+        """Подключает RotatingFileHandler и перехватчики к корневому логгеру."""
         if self._installed:
             return
         self._installed = True
@@ -104,6 +104,7 @@ class LogService:
             logging.Formatter("[%(asctime)s] [%(levelname)s] (%(name)s): %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
         )
 
+        # Вешаем обработчики только на root_logger, чтобы избежать дублирования строк
         root_logger = logging.getLogger()
         root_logger.setLevel(logging.INFO)
         root_logger.addHandler(mem_handler)
@@ -111,10 +112,9 @@ class LogService:
 
         for name in ("uvicorn", "uvicorn.error", "aiogram", "discord"):
             lg = logging.getLogger(name)
-            lg.addHandler(mem_handler)
-            lg.addHandler(self._file_handler)
+            lg.propagate = True
 
-        # Отдельный логгер только для записи print/stderr на диск (без дублирования в mem_handler)
+        # Отдельный логгер только для записи print/stderr на диск
         stdout_disk_logger = logging.getLogger("stdout")
         stdout_disk_logger.propagate = False
         stdout_disk_logger.setLevel(logging.INFO)

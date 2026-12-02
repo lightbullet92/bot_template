@@ -1,5 +1,38 @@
 {% extends "base.html" %}
 {% block content %}
+
+<!-- Управление сохраненными чатами и каналами -->
+<div class="card">
+    <h3 style="margin-bottom: 12px;">Сохраненные группы и каналы</h3>
+    <form method="post" action="/broadcast/targets/add" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;">
+        <select name="platform" style="width: auto; margin: 0;">
+            <option value="tg">Telegram</option>
+            <option value="discord">Discord</option>
+        </select>
+        <input type="text" name="title" placeholder="Название (напр. Новостной канал)" required style="width: 220px; margin: 0;">
+        <input type="text" name="chat_id" pattern="-?[0-9]+" placeholder="ID (-100... или Discord ID)" required style="width: 220px; margin: 0;">
+        <button type="submit" class="btn">Добавить в список</button>
+    </form>
+
+    {% if targets %}
+    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        {% for item in targets %}
+        <div style="display: inline-flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; font-size: 13px;">
+            <span class="badge" style="background: #e2e8f0;">{{ item.platform }}</span>
+            <strong>{{ item.title }}</strong>
+            <small style="color: var(--muted);">({{ item.chat_id }})</small>
+            <form method="post" action="/broadcast/targets/{{ item.id }}/delete" style="margin: 0;">
+                <button type="submit" style="background: none; border: none; color: var(--danger); cursor: pointer; font-weight: bold;">✕</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: var(--muted); font-size: 13px;">Список пуст. Добавьте ID группы/канала (узнать можно командой <code>/id</code> в TG или <code>!id</code> в Discord).</p>
+    {% endif %}
+</div>
+
+<!-- Форма массовой рассылки -->
 <div class="card">
     <h3 style="margin-bottom: 12px;">{{ t('web.broadcast.header', request) }}</h3>
 
@@ -72,6 +105,30 @@
                     {% endfor %}
                 </select>
             </div>
+        </div>
+
+        <!-- Выбор сохраненных групп/каналов галочками -->
+        {% if targets %}
+        <div style="margin-bottom: 14px;">
+            <label style="display: block; margin-bottom: 6px;">Выбрать из сохраненных групп/каналов:</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                {% for item in targets %}
+                <label style="font-size: 13px; cursor: pointer;">
+                    <input type="checkbox" name="target_ids" value="{{ item.id }}">
+                    [{{ item.platform }}] {{ item.title }}
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div>
+            <label>{{ t('web.broadcast.target_chats', request) }}</label>
+            <input type="text" name="raw_chats" placeholder="tg:-1001234567890, discord:123456789012345678">
+            <label style="display: block; margin-bottom: 14px; font-size: 13px;">
+                <input type="checkbox" name="only_chats" value="true">
+                {{ t('web.broadcast.only_chats', request) }}
+            </label>
         </div>
 
         <label>{{ t('web.broadcast.msg_text', request) }}</label>

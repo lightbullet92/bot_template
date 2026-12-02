@@ -1,6 +1,6 @@
 import asyncio
 from pathlib import Path
-from .models import SOURCES_DIR, CustomBotEntry
+from .models import CustomBotEntry
 from .loader import load_bot_module, scan_bot_directory
 from .generator import generate_bot_file
 
@@ -14,7 +14,7 @@ class CustomBotManager:
         return list(self.bots.values())
 
     def get_bot_file_path(self, bot_id: str) -> Path | None:
-        """Возвращает проверенный путь к файлу бота внутри SOURCES_DIR."""
+        from .models import SOURCES_DIR
         base = SOURCES_DIR.resolve()
         target = (SOURCES_DIR / f"{bot_id}.py").resolve()
         if not target.is_relative_to(base) or not target.exists():
@@ -26,7 +26,6 @@ class CustomBotManager:
         return path.read_text(encoding="utf-8") if path else None
 
     async def save_and_reload_code(self, bot_id: str, code: str) -> bool:
-        """Сохраняет новый код на диск и перезагружает модуль бота."""
         path = self.get_bot_file_path(bot_id)
         if not path:
             return False
@@ -35,7 +34,6 @@ class CustomBotManager:
         return True
 
     async def reload_bot(self, bot_id: str):
-        """Останавливает бота (если запущен), перечитывает .py с диска и запускает обратно."""
         self.scan()
         entry = self.bots.get(bot_id)
         path = self.get_bot_file_path(bot_id)
@@ -77,6 +75,19 @@ class CustomBotManager:
         self.scan()
         return created_path
 
+    async def delete_bot(self, bot_id: str) -> bool:
+        await self.stop_bot(bot_id)
+        path = self.get_bot_file_path(bot_id)
+        if path and path.exists():
+            path.unlink()
+            try:
+                path.parent.rmdir()
+                path.parent.parent.rmdir()
+            except OSError:
+                pass
+        self.bots.pop(bot_id, None)
+        return True
+
     async def start_autostart_bots(self):
         self.scan()
         for entry in self.bots.values():
@@ -103,30 +114,20 @@ class CustomBotManager:
         entry = self.bots.get(bot_id)
         if entry and entry.is_running:
             try:
-                await entry.module.stop()
+                await asyncio.wait_for(entry.module.stop(), timeout=2.0)
+            except asyncio.TimeoutError:
+                pass
             except Exception as e:
                 entry.last_error = f"Ошибка остановки: {e}"
             finally:
-                entry.task.cancel()
-                entry.task = None
+                if entry.task:
+                    entry.task.cancel()
+                    entry.task = None
 
     async def stop_all(self):
-        for bot_id in list(self.bots.keys()):
-            await self.stop_bot(bot_id)
+        running_ids = [bot_id for bot_id, b in self.bots.items() if b.is_running]
+        if running_ids:
+            await asyncio.gather(*(self.stop_bot(bid) for bid in running_ids), return_exceptions=True)
 
-    async def delete_bot(self, bot_id: str) -> bool:
-        """Останавливает бота, удаляет его .py файл и убирает из реестра."""
-        await self.stop_bot(bot_id)
-        path = self.get_bot_file_path(bot_id)
-        if path and path.exists():
-            path.unlink()
-            # Удаляем пустые родительские папки (платформа и владелец), если в них больше ничего нет
-            try:
-                path.parent.rmdir()
-                path.parent.parent.rmdir()
-            except OSError:
-                pass
-        self.bots.pop(bot_id, None)
-        return True
 
 custom_bot_manager = CustomBotManager()

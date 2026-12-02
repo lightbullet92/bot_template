@@ -113,6 +113,8 @@ broadcast:
   msg_text: "Message Text"
   msg_placeholder: "Enter broadcast message text..."
   send_btn: "Send Broadcast"
+  target_chats: "Telegram Group & Discord Channel IDs (comma-separated)"
+  only_chats: "Send only to specified chats/channels (skip DMs)"
 logs:
   header: "Live System Logs"
   subtitle: "Disk log: data/logs/bot.log (5×5 MB rotation) · Buffer: last 500 records"

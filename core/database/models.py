@@ -64,3 +64,11 @@ class User(Base):
 
     roles: Mapped[list[Role]] = relationship(secondary=user_roles, lazy="selectin")
     groups: Mapped[list[Group]] = relationship(secondary=user_groups, lazy="selectin")
+
+class BroadcastTarget(Base):
+    __tablename__ = "broadcast_targets"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    platform: Mapped[str] = mapped_column(String(20))       # 'tg' или 'discord'
+    chat_id: Mapped[int] = mapped_column(BigInteger)        # ID группы/канала
+    title: Mapped[str] = mapped_column(String(100))         # Понятное название (напр. "Основной чат")

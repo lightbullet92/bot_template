@@ -22,7 +22,6 @@ async def dashboard_page(request: Request):
     can_sys = request.state.is_superadmin or "web.system_bots" in request.state.perms
     current_user = request.session.get("user", "")
 
-    # Фильтруем кастомных ботов: админ видит всех, обычный пользователь — только своих
     visible_custom = all_custom if can_sys else [b for b in all_custom if b.owner == current_user]
 
     return request.app.state.templates.TemplateResponse(
@@ -67,6 +66,8 @@ async def update_autostart(
     return RedirectResponse(url="/", status_code=303)
 
 
+# --- Конкретные маршруты пользовательских ботов (строго ДО /{action}) ---
+
 @router.post("/custom-bot/create")
 async def create_custom_bot(
     request: Request,
@@ -90,19 +91,6 @@ async def create_custom_bot(
         )
     except FileExistsError:
         pass
-    return RedirectResponse(url="/", status_code=303)
-
-
-@router.post("/custom-bot/{action}")
-async def control_custom_bot(request: Request, action: str, bot_id: str = Form(...)):
-    if not _can_manage_custom_bot(request, bot_id):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
-    if action == "start":
-        await custom_bot_manager.start_bot(bot_id)
-    elif action == "stop":
-        await custom_bot_manager.stop_bot(bot_id)
-    elif action == "reload":
-        await custom_bot_manager.reload_bot(bot_id)
     return RedirectResponse(url="/", status_code=303)
 
 
@@ -134,4 +122,19 @@ async def delete_custom_bot(request: Request, bot_id: str = Form(...)):
     if not _can_manage_custom_bot(request, bot_id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
     await custom_bot_manager.delete_bot(bot_id)
+    return RedirectResponse(url="/", status_code=303)
+
+
+# --- Универсальный маршрут действий (start / stop / reload) ---
+
+@router.post("/custom-bot/{action}")
+async def control_custom_bot(request: Request, action: str, bot_id: str = Form(...)):
+    if not _can_manage_custom_bot(request, bot_id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
+    if action == "start":
+        await custom_bot_manager.start_bot(bot_id)
+    elif action == "stop":
+        await custom_bot_manager.stop_bot(bot_id)
+    elif action == "reload":
+        await custom_bot_manager.reload_bot(bot_id)
     return RedirectResponse(url="/", status_code=303)

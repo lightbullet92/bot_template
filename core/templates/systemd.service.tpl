@@ -12,6 +12,7 @@ Environment="no_proxy=$no_proxy"
 ExecStart=$work_dir/.venv/bin/python $work_dir/main.py
 Restart=always
 RestartSec=5
+TimeoutStopSec=5
 
 [Install]
 WantedBy=multi-user.target
