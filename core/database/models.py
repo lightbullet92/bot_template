@@ -58,5 +58,9 @@ class User(Base):
     is_banned: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
+    # Поля для входа в веб-панель (если заданы)
+    web_login: Mapped[str | None] = mapped_column(String(50), unique=True, nullable=True, index=True)
+    web_password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
     roles: Mapped[list[Role]] = relationship(secondary=user_roles, lazy="selectin")
     groups: Mapped[list[Group]] = relationship(secondary=user_groups, lazy="selectin")

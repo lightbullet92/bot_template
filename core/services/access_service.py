@@ -4,11 +4,21 @@ from core.database.models import User, Role, Group, PermissionRule
 
 # Реестр всех функций и модулей для отображения в матрице
 FEATURES: dict[str, str] = {
-    "cmd.start": "Команда /start (Приветствие)",
-    "cmd.faq": "Модуль FAQ (/faq)",
-    "cmd.lang": "Смена языка (/lang)",
-    "module.admin": "Админ-команды в ботах",
+    # Команды и модули ботов
+    "cmd.start": "web.features.cmd_start",
+    "cmd.faq": "web.features.cmd_faq",
+    "cmd.lang": "web.features.cmd_lang",
+    "module.admin": "web.features.module_admin",
+    # Разделы веб-панели
+    "web.dashboard": "web.features.web_dashboard",
+    "web.system_bots": "web.features.web_system_bots",
+    "web.profiles": "web.features.web_profiles",
+    "web.access": "web.features.web_access",
+    "web.broadcast": "web.features.web_broadcast",
+    "web.logs": "web.features.web_logs",
+    "web.settings": "web.features.web_settings",
 }
+
 
 class AccessService:
     @staticmethod

@@ -1,6 +1,24 @@
+import hashlib
+import hmac
+import secrets
 from sqlalchemy import select, update
 from core.database.session import async_session
 from core.database.models import User, Role
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100_000)
+    return f"{salt}${dk.hex()}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    try:
+        salt, key_hex = stored_hash.split("$", 1)
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100_000)
+        return hmac.compare_digest(dk.hex(), key_hex)
+    except Exception:
+        return False
 
 
 class UserService:
@@ -26,7 +44,6 @@ class UserService:
                     username=username,
                     lang=default_lang if default_lang in ("ru", "en") else "ru",
                 )
-                # Назначаем базовую роль 'user', если она создана в БД
                 default_role = (
                     await session.execute(select(Role).where(Role.name == "user"))
                 ).scalar_one_or_none()
@@ -41,6 +58,30 @@ class UserService:
                 await session.commit()
 
             return user
+
+    @staticmethod
+    async def set_web_credentials(user_id: int, login: str, password: str | None = None):
+        """Задает или обновляет логин и пароль для входа в веб-панель."""
+        async with async_session() as session:
+            user = await session.get(User, user_id)
+            if not user:
+                return
+            user.web_login = login.strip() or None
+            if password and password.strip():
+                user.web_password_hash = hash_password(password.strip())
+            await session.commit()
+
+    @staticmethod
+    async def authenticate_web(login: str, password: str) -> User | None:
+        """Проверяет логин/пароль пользователя из БД и статус бана."""
+        async with async_session() as session:
+            stmt = select(User).where(User.web_login == login.strip())
+            user = (await session.execute(stmt)).scalar_one_or_none()
+            if not user or user.is_banned or not user.web_password_hash:
+                return None
+            if verify_password(password, user.web_password_hash):
+                return user
+            return None
 
     @staticmethod
     async def set_language(platform: str, external_id: int, lang: str) -> bool:

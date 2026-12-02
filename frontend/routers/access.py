@@ -2,8 +2,9 @@ from fastapi import APIRouter, Request, Depends, Form
 from fastapi.responses import RedirectResponse
 from core.services.access_service import access_service, FEATURES
 from frontend.dependencies import require_auth
+from frontend.dependencies import require_web_perm
 
-router = APIRouter(prefix="/access", dependencies=[Depends(require_auth)])
+router = APIRouter(prefix="/access", dependencies=[Depends(require_web_perm("web.access"))])
 
 @router.get("/")
 async def access_page(request: Request):

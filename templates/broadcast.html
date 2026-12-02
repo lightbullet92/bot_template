@@ -1,29 +1,29 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="card">
-    <h3 style="margin-bottom: 12px;">Массовая рассылка (Broadcast)</h3>
+    <h3 style="margin-bottom: 12px;">{{ t('web.broadcast.header', request) }}</h3>
 
-    <!-- Статус активных ботов -->
     <div style="display: flex; gap: 12px; margin-bottom: 16px; font-size: 13px;">
         <span>
-            Telegram бот:
+            {{ t('web.broadcast.tg_bot', request) }}
             <span class="badge {{ 'badge-on' if tg_running else 'badge-off' }}">
-                {{ 'Запущен' if tg_running else 'Остановлен' }}
+                {{ t('web.dashboard.status_on' if tg_running else 'web.dashboard.status_off', request) }}
             </span>
         </span>
         <span>
-            Discord бот:
+            {{ t('web.broadcast.dc_bot', request) }}
             <span class="badge {{ 'badge-on' if discord_running else 'badge-off' }}">
-                {{ 'Запущен' if discord_running else 'Остановлен' }}
+                {{ t('web.dashboard.status_on' if discord_running else 'web.dashboard.status_off', request) }}
             </span>
         </span>
     </div>
 
-    <!-- Прогресс или итог последней рассылки -->
     {% if status.is_running %}
     <div style="background: #e0f2fe; color: #0369a1; padding: 12px 14px; border-radius: 6px; margin-bottom: 16px;">
-        ⏳ Идет рассылка: отправлено <strong>{{ status.sent + status.failed }}</strong> из <strong>{{ status.total }}</strong>
-        (ошибок: {{ status.failed }}). <a href="/broadcast">Обновить статус</a>
+        ⏳ {{ t('web.broadcast.in_progress', request) }} <strong>{{ status.sent + status.failed }}</strong>
+        {{ t('web.broadcast.of', request) }} <strong>{{ status.total }}</strong>
+        ({{ t('web.broadcast.errors', request) }} {{ status.failed }}).
+        <a href="/broadcast">{{ t('web.common.refresh', request) }}</a>
     </div>
     {% elif status.last_summary %}
     <div style="background: #dcfce7; color: var(--success); padding: 12px 14px; border-radius: 6px; margin-bottom: 16px;">
@@ -31,22 +31,21 @@
     </div>
     {% endif %}
 
-    <form method="post" action="/broadcast/send"
-          onsubmit="return confirm('Запустить рассылку выбранным пользователям?');">
+    <form method="post" action="/broadcast/send">
         <div class="grid">
             <div>
-                <label>Платформа получателей</label>
+                <label>{{ t('web.broadcast.recipient_platform', request) }}</label>
                 <select name="platform">
-                    <option value="">Все платформы (TG + Discord)</option>
-                    <option value="tg">Только Telegram</option>
-                    <option value="discord">Только Discord</option>
+                    <option value="">{{ t('web.broadcast.all_platforms', request) }}</option>
+                    <option value="tg">{{ t('web.broadcast.only_tg', request) }}</option>
+                    <option value="discord">{{ t('web.broadcast.only_dc', request) }}</option>
                 </select>
             </div>
 
             <div>
-                <label>Язык интерфейса пользователя</label>
+                <label>{{ t('web.common.lang', request) }}</label>
                 <select name="lang">
-                    <option value="">Любой язык</option>
+                    <option value="">{{ t('web.broadcast.any_lang', request) }}</option>
                     <option value="ru">Русский (RU)</option>
                     <option value="en">English (EN)</option>
                 </select>
@@ -55,9 +54,9 @@
 
         <div class="grid">
             <div>
-                <label>Фильтр по роли</label>
+                <label>{{ t('web.broadcast.filter_role', request) }}</label>
                 <select name="role_id">
-                    <option value="">Все роли</option>
+                    <option value="">{{ t('web.profiles.all_roles', request) }}</option>
                     {% for r in roles %}
                     <option value="{{ r.id }}">{{ r.name }}</option>
                     {% endfor %}
@@ -65,9 +64,9 @@
             </div>
 
             <div>
-                <label>Фильтр по группе</label>
+                <label>{{ t('web.broadcast.filter_group', request) }}</label>
                 <select name="group_id">
-                    <option value="">Все группы</option>
+                    <option value="">{{ t('web.broadcast.all_groups', request) }}</option>
                     {% for g in groups %}
                     <option value="{{ g.id }}">{{ g.name }}</option>
                     {% endfor %}
@@ -75,17 +74,17 @@
             </div>
         </div>
 
-        <label>Текст сообщения</label>
+        <label>{{ t('web.broadcast.msg_text', request) }}</label>
         <textarea
             name="text"
             rows="6"
             required
-            placeholder="Введите текст сообщения для рассылки..."
+            placeholder="{{ t('web.broadcast.msg_placeholder', request) }}"
             style="width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; margin: 6px 0 14px; font-family: inherit;"
         ></textarea>
 
         <button type="submit" class="btn btn-success" {% if status.is_running %}disabled{% endif %}>
-            Отправить рассылку
+            {{ t('web.broadcast.send_btn', request) }}
         </button>
     </form>
 </div>

@@ -5,7 +5,7 @@
 
     {% if saved %}
     <div style="background: #dcfce7; color: var(--success); padding: 10px 14px; border-radius: 6px; margin-bottom: 16px;">
-        Настройки сохранены в .env.
+        {{ t('web.settings.saved_msg', request) }}
     </div>
     {% endif %}
 
@@ -18,12 +18,12 @@
             <div>
                 <label>Telegram Bot Token</label>
                 <input type="password" name="tg_bot_token"
-                       placeholder="{{ '••••••••' + cfg.api.tg_bot_token[-6:] if cfg.api.tg_bot_token else 'Не задан' }}">
+                       placeholder="{{ '••••••••' + cfg.api.tg_bot_token[-6:] if cfg.api.tg_bot_token else '---' }}">
             </div>
             <div>
                 <label>Discord Bot Token</label>
                 <input type="password" name="discord_bot_token"
-                       placeholder="{{ '••••••••' + cfg.api.discord_bot_token[-6:] if cfg.api.discord_bot_token else 'Не задан' }}">
+                       placeholder="{{ '••••••••' + cfg.api.discord_bot_token[-6:] if cfg.api.discord_bot_token else '---' }}">
             </div>
         </div>
 
@@ -31,57 +31,56 @@
 
         <label style="display: block; margin-bottom: 12px;">
             <input type="checkbox" name="use_proxy" value="true" {% if cfg.proxy.use_proxy %}checked{% endif %}>
-            Использовать Proxy
+            {{ t('web.settings.use_proxy', request) }}
         </label>
 
         <div class="grid">
             <div>
-                <label>Proxy URL (без логина/пароля)</label>
+                <label>{{ t('web.settings.proxy_url', request) }}</label>
                 <input type="text" name="proxy_url" value="{{ cfg.proxy.proxy_url or '' }}"
                        placeholder="http://127.0.0.1:8080">
             </div>
             <div>
-                <label>No Proxy (исключения через запятую)</label>
-                <input type="text" name="no_proxy" value="{{ cfg.proxy.no_proxy }}"
+                <label>{{ t('web.settings.no_proxy', request) }}</label>
+                <input type="text" name="no_proxy" value="{{ cfg.noproxy.as_string }}"
                        placeholder="localhost,127.0.0.1">
             </div>
         </div>
 
         <div class="grid">
             <div>
-                <label>Proxy Логин</label>
+                <label>{{ t('web.settings.proxy_user', request) }}</label>
                 <input type="text" name="proxy_user" value="{{ cfg.proxy.proxy_user or '' }}" placeholder="user">
             </div>
             <div>
-                <label>Proxy Пароль</label>
+                <label>{{ t('web.settings.proxy_pass', request) }}</label>
                 <input type="password" name="proxy_password"
-                       placeholder="{{ '••••••' if cfg.proxy.proxy_password else 'Не задан' }}">
+                       placeholder="{{ '••••••' if cfg.proxy.proxy_password else '---' }}">
             </div>
         </div>
 
-        <button type="submit" class="btn">Сохранить настройки</button>
+        <button type="submit" class="btn">{{ t('web.settings.save_btn', request) }}</button>
     </form>
 </div>
 
-<!-- Генератор systemd .service файла -->
 <div class="card">
-    <h3 style="margin-bottom: 10px;">Генерация Linux Systemd (.service)</h3>
+    <h3 style="margin-bottom: 10px;">{{ t('web.settings.systemd_title', request) }}</h3>
     <p style="color: var(--muted); font-size: 13px; margin-bottom: 14px;">
-        Сформирует unit-файл с текущими путями проекта и переменными <code>NO_PROXY</code>.
+        {{ t('web.settings.systemd_desc', request) }}
     </p>
 
     <form method="post" action="/settings/generate-service">
         <div class="grid">
             <div>
-                <label>Имя сервиса</label>
+                <label>{{ t('web.settings.service_name', request) }}</label>
                 <input type="text" name="service_name" value="bot_project" required>
             </div>
             <div>
-                <label>Пользователь ОС (оставьте пустым для текущего)</label>
+                <label>{{ t('web.settings.os_user', request) }}</label>
                 <input type="text" name="system_user" placeholder="root / ubuntu">
             </div>
         </div>
-        <button type="submit" class="btn btn-success">Сгенерировать и скачать .service</button>
+        <button type="submit" class="btn btn-success">{{ t('web.settings.generate_service_btn', request) }}</button>
     </form>
 </div>
 {% endblock %}

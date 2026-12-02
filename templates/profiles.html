@@ -1,29 +1,87 @@
 {% extends "base.html" %}
 {% block content %}
+
+<!-- Создание пользователя вручную -->
+<div class="card">
+    <h3 style="margin-bottom: 12px;">{{ t('web.profiles.add_user', request) }}</h3>
+    <form method="post" action="/profiles/create">
+        <div class="grid">
+            <div>
+                <label>{{ t('web.common.platform', request) }}</label>
+                <select name="platform">
+                    <option value="tg">Telegram</option>
+                    <option value="discord">Discord</option>
+                </select>
+            </div>
+            <div>
+                <label>{{ t('web.profiles.external_id', request) }}</label>
+                <input type="text" name="external_id" pattern="[0-9]+" placeholder="123456789" required>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div>
+                <label>{{ t('web.profiles.username_opt', request) }}</label>
+                <input type="text" name="username" placeholder="@username">
+            </div>
+            <div>
+                <label>{{ t('web.profiles.ui_lang', request) }}</label>
+                <select name="lang">
+                    <option value="ru">Русский (RU)</option>
+                    <option value="en">English (EN)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div>
+                <label>Web Login</label>
+                <input type="text" name="web_login" placeholder="manager1">
+            </div>
+            <div>
+                <label>Web Password</label>
+                <input type="password" name="web_password" placeholder="••••••">
+            </div>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+            <small style="color: var(--muted); display: block; margin-bottom: 6px;">{{ t('web.profiles.assign_roles', request) }}</small>
+            {% for r in all_roles %}
+            <label style="margin-right: 12px; font-size: 13px;">
+                <input type="checkbox" name="role_ids" value="{{ r.id }}" {% if r.name == 'user' %}checked{% endif %}>
+                {{ r.name }}
+            </label>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-success">{{ t('web.profiles.create_btn', request) }}</button>
+    </form>
+</div>
+
+<!-- Список и фильтрация пользователей -->
 <div class="card" style="overflow-x: auto;">
     <h3 style="margin-bottom: 16px;">{{ t('web.nav.profiles', request) }}</h3>
 
-    <!-- Фильтр и поиск -->
     <form method="get" action="/profiles" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center;">
-        <input type="text" name="q" value="{{ filters.q }}" placeholder="Поиск по имени или ID..."
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="{{ t('web.profiles.search_placeholder', request) }}"
                style="width: 240px; margin: 0;">
 
         <select name="platform" style="width: auto; margin: 0;">
-            <option value="">Все платформы</option>
+            <option value="">{{ t('web.profiles.all_platforms', request) }}</option>
             <option value="tg" {% if filters.platform == 'tg' %}selected{% endif %}>Telegram</option>
             <option value="discord" {% if filters.platform == 'discord' %}selected{% endif %}>Discord</option>
         </select>
 
         <select name="role_id" style="width: auto; margin: 0;">
-            <option value="">Все роли</option>
+            <option value="">{{ t('web.profiles.all_roles', request) }}</option>
             {% for r in all_roles %}
             <option value="{{ r.id }}" {% if filters.role_id == (r.id | string) %}selected{% endif %}>{{ r.name }}</option>
             {% endfor %}
         </select>
 
-        <button type="submit" class="btn">Найти</button>
+        <button type="submit" class="btn">{{ t('web.common.search', request) }}</button>
         {% if filters.q or filters.platform or filters.role_id %}
-        <a href="/profiles" class="btn" style="text-decoration: none; background: var(--muted);">Сбросить</a>
+        <a href="/profiles" class="btn" style="text-decoration: none; background: var(--muted);">{{ t('web.common.reset', request) }}</a>
         {% endif %}
     </form>
 
@@ -31,11 +89,11 @@
     <table>
         <thead>
             <tr>
-                <th>Пользователь</th>
-                <th>Роли и Группы</th>
-                <th>Язык</th>
-                <th>Статус</th>
-                <th>Действия</th>
+                <th>{{ t('web.profiles.user_col', request) }}</th>
+                <th>{{ t('web.profiles.roles_groups_col', request) }}</th>
+                <th>{{ t('web.common.lang', request) }}</th>
+                <th>{{ t('web.common.status', request) }}</th>
+                <th>{{ t('web.common.actions', request) }}</th>
             </tr>
         </thead>
         <tbody>
@@ -45,14 +103,17 @@
             <tr>
                 <td>
                     <strong>#{{ u.id }}</strong> · <span class="badge" style="background: #e2e8f0;">{{ u.platform }}</span><br>
-                    <strong>{{ u.username or 'Без имени' }}</strong><br>
+                    <strong>{{ u.username or t('web.profiles.no_name', request) }}</strong><br>
                     <small style="color: var(--muted);">ID: {{ u.external_id }}</small>
+                    {% if u.web_login %}
+                    <br><small style="color: var(--primary);">Web: <strong>{{ u.web_login }}</strong></small>
+                    {% endif %}
                 </td>
 
                 <td>
                     <form id="form-{{ u.id }}" method="post" action="/profiles/{{ u.id }}/access">
                         <div style="margin-bottom: 6px;">
-                            <small style="color: var(--muted); display: block;">Роли:</small>
+                            <small style="color: var(--muted); display: block;">{{ t('web.profiles.roles_label', request) }}</small>
                             {% for r in all_roles %}
                             <label style="margin-right: 10px; font-size: 13px; white-space: nowrap;">
                                 <input type="checkbox" name="role_ids" value="{{ r.id }}"
@@ -64,7 +125,7 @@
 
                         {% if all_groups %}
                         <div>
-                            <small style="color: var(--muted); display: block;">Группы:</small>
+                            <small style="color: var(--muted); display: block;">{{ t('web.profiles.groups_label', request) }}</small>
                             {% for g in all_groups %}
                             <label style="margin-right: 10px; font-size: 13px; white-space: nowrap;">
                                 <input type="checkbox" name="group_ids" value="{{ g.id }}"
@@ -86,17 +147,17 @@
 
                 <td>
                     <span class="badge {{ 'badge-off' if u.is_banned else 'badge-on' }}">
-                        {{ 'Забанен' if u.is_banned else 'Активен' }}
+                        {{ t('web.common.banned' if u.is_banned else 'web.common.active', request) }}
                     </span>
                 </td>
 
                 <td>
                     <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                        <button type="submit" form="form-{{ u.id }}" class="btn">Сохранить</button>
+                        <button type="submit" form="form-{{ u.id }}" class="btn">{{ t('web.common.save', request) }}</button>
 
                         <form method="post" action="/profiles/{{ u.id }}/ban">
                             <button type="submit" class="btn {{ 'btn-success' if u.is_banned else 'btn-danger' }}">
-                                {{ 'Разбанить' if u.is_banned else 'Бан' }}
+                                {{ t('web.profiles.unban' if u.is_banned else 'web.profiles.ban', request) }}
                             </button>
                         </form>
                     </div>
@@ -106,7 +167,7 @@
         </tbody>
     </table>
     {% else %}
-    <p style="color: var(--muted);">Пользователи не найдены.</p>
+    <p style="color: var(--muted);">{{ t('web.profiles.not_found', request) }}</p>
     {% endif %}
 </div>
 {% endblock %}

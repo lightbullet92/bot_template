@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
 
-<!-- Системные боты -->
+<!-- Системные боты и автозапуск (только для суперадмина или роли с правом web.system_bots) -->
+{% if can_manage_system %}
 <div class="grid">
     <div class="card">
         <h3>Telegram Bot</h3>
@@ -44,26 +45,27 @@
             <input type="checkbox" name="autostart_discord" value="true" {% if autostart_discord %}checked{% endif %}>
             Discord
         </label>
-        <button type="submit" class="btn">Сохранить</button>
+        <button type="submit" class="btn">{{ t('web.common.save', request) }}</button>
     </form>
 </div>
+{% endif %}
 
 <!-- Пользовательские боты -->
 <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-        <h3>Пользовательские боты (sources/bots/)</h3>
-        <a href="/" class="btn" style="text-decoration: none;">Обновить список</a>
+        <h3>{{ t('web.dashboard.custom_bots_title', request) }}</h3>
+        <a href="/" class="btn" style="text-decoration: none;">{{ t('web.dashboard.refresh_list', request) }}</a>
     </div>
 
     {% if custom_bots %}
     <table>
         <thead>
             <tr>
-                <th>Владелец</th>
-                <th>Платформа</th>
-                <th>Название / Файл</th>
-                <th>Статус</th>
-                <th>Действия</th>
+                <th>{{ t('web.dashboard.owner', request) }}</th>
+                <th>{{ t('web.common.platform', request) }}</th>
+                <th>{{ t('web.dashboard.name_file', request) }}</th>
+                <th>{{ t('web.common.status', request) }}</th>
+                <th>{{ t('web.common.actions', request) }}</th>
             </tr>
         </thead>
         <tbody>
@@ -82,7 +84,7 @@
                 </td>
                 <td>
                     {% if cb.last_error and not cb.is_running %}
-                        <span class="badge badge-off">Ошибка</span>
+                        <span class="badge badge-off">{{ t('web.dashboard.status_err', request) }}</span>
                     {% else %}
                         <span class="badge {{ 'badge-on' if cb.is_running else 'badge-off' }}">
                             {{ t('web.dashboard.status_on' if cb.is_running else 'web.dashboard.status_off', request) }}
@@ -102,11 +104,11 @@
 
                         <form method="post" action="/custom-bot/reload">
                             <input type="hidden" name="bot_id" value="{{ cb.bot_id }}">
-                            <button type="submit" class="btn" title="Перечитать файл с диска">Reload</button>
+                            <button type="submit" class="btn">Reload</button>
                         </form>
 
                         <a href="/custom-bot/edit?bot_id={{ cb.bot_id }}" class="btn" style="text-decoration: none; background: var(--muted);">
-                            Код
+                            {{ t('web.dashboard.code_btn', request) }}
                         </a>
                     </div>
                 </td>
@@ -115,23 +117,25 @@
         </tbody>
     </table>
     {% else %}
-    <p style="color: var(--muted);">
-        Боты не найдены. Создайте файл через форму ниже или по пути <code>sources/bots/&lt;User&gt;/&lt;telegram|discord&gt;/mybot.py</code>.
-    </p>
+    <p style="color: var(--muted);">{{ t('web.dashboard.no_custom_bots', request) }}</p>
     {% endif %}
 </div>
 
 <!-- Форма создания пользовательского бота -->
 <div class="card">
-    <h3 style="margin-bottom: 14px;">Создать нового пользовательского бота</h3>
+    <h3 style="margin-bottom: 14px;">{{ t('web.dashboard.create_bot_title', request) }}</h3>
     <form method="post" action="/custom-bot/create">
         <div class="grid">
             <div>
-                <label>Владелец (подпапка)</label>
-                <input type="text" name="owner" placeholder="User" value="User" required>
+                <label>{{ t('web.dashboard.owner_label', request) }}</label>
+                <input type="text"
+                       name="owner"
+                       value="{{ current_owner or 'User' }}"
+                       {% if not can_manage_system %}readonly style="background: var(--bg); color: var(--muted);"{% endif %}
+                       required>
             </div>
             <div>
-                <label>Платформа</label>
+                <label>{{ t('web.common.platform', request) }}</label>
                 <select name="platform">
                     <option value="telegram">Telegram</option>
                     <option value="discord">Discord</option>
@@ -141,23 +145,23 @@
 
         <div class="grid">
             <div>
-                <label>Имя файла (без .py)</label>
+                <label>{{ t('web.dashboard.file_slug', request) }}</label>
                 <input type="text" name="file_slug" placeholder="mybot" required>
             </div>
             <div>
-                <label>Отображаемое название</label>
-                <input type="text" name="bot_name" placeholder="Мой бот" required>
+                <label>{{ t('web.dashboard.bot_name', request) }}</label>
+                <input type="text" name="bot_name" placeholder="My Bot" required>
             </div>
         </div>
 
-        <label>Токен бота</label>
+        <label>{{ t('web.dashboard.bot_token', request) }}</label>
         <input type="password" name="token" placeholder="123456:ABC-DEF..." required>
 
         <label style="display: block; margin-bottom: 14px;">
-            <input type="checkbox" name="autostart" value="true"> Включить автозапуск при старте сервера
+            <input type="checkbox" name="autostart" value="true"> {{ t('web.dashboard.enable_autostart', request) }}
         </label>
 
-        <button type="submit" class="btn btn-success">Сгенерировать файл бота</button>
+        <button type="submit" class="btn btn-success">{{ t('web.dashboard.generate_btn', request) }}</button>
     </form>
 </div>
 

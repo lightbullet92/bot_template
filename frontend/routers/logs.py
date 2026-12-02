@@ -3,9 +3,9 @@ from fastapi import APIRouter, Request, Depends
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from core.services.log_service import log_service
 from frontend.dependencies import require_auth
+from frontend.dependencies import require_web_perm
 
-router = APIRouter(prefix="/logs", dependencies=[Depends(require_auth)])
-
+router = APIRouter(prefix="/logs", dependencies=[Depends(require_web_perm("web.logs"))])
 
 @router.get("/")
 async def logs_page(request: Request):

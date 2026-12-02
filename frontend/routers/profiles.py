@@ -7,8 +7,10 @@ from core.database.models import Role, Group
 from core.services.user_service import user_service
 from core.services.access_service import access_service
 from frontend.dependencies import require_auth
+from frontend.dependencies import require_web_perm
 
-router = APIRouter(prefix="/profiles", dependencies=[Depends(require_auth)])
+router = APIRouter(prefix="/profiles", dependencies=[Depends(require_web_perm("web.profiles"))])
+
 
 @router.get("/")
 async def profiles_list(
@@ -19,7 +21,6 @@ async def profiles_list(
 ):
     users = await user_service.get_all()
 
-    # Фильтрация в памяти
     query = q.strip().lower()
     if query:
         users = [
@@ -47,6 +48,29 @@ async def profiles_list(
         },
     )
 
+@router.post("/create")
+async def create_user(
+    platform: str = Form(...),
+    external_id: int = Form(...),
+    username: str = Form(""),
+    lang: str = Form("ru"),
+    web_login: str = Form(""),
+    web_password: str = Form(""),
+    role_ids: list[int] = Form(default=[]),
+):
+    clean_platform = platform if platform in ("tg", "discord") else "tg"
+    user = await user_service.get_or_create(
+        platform=clean_platform,
+        external_id=external_id,
+        username=username.strip() or None,
+        default_lang=lang,
+    )
+    if web_login.strip() and web_password.strip():
+        await user_service.set_web_credentials(user.id, web_login, web_password)
+    if role_ids:
+        await access_service.set_user_access(user.id, role_ids, [])
+    return RedirectResponse(url="/profiles", status_code=303)
+
 @router.post("/{user_id}/access")
 async def update_user_access(
     user_id: int,
@@ -57,6 +81,7 @@ async def update_user_access(
     await access_service.set_user_access(user_id, role_ids, group_ids)
     await user_service.set_language_by_id(user_id, lang)
     return RedirectResponse(url="/profiles", status_code=303)
+
 
 @router.post("/{user_id}/ban")
 async def toggle_user_ban(user_id: int):

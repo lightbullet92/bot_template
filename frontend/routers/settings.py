@@ -7,8 +7,9 @@ from fastapi.responses import RedirectResponse, Response
 from config import settings
 from core.services.env_service import update_env
 from frontend.dependencies import require_auth
+from frontend.dependencies import require_web_perm
 
-router = APIRouter(prefix="/settings", dependencies=[Depends(require_auth)])
+router = APIRouter(prefix="/settings", dependencies=[Depends(require_web_perm("web.settings"))])
 
 SERVICE_TEMPLATE_PATH = Path("core/templates/systemd.service.tpl")
 

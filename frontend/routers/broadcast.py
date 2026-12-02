@@ -7,9 +7,9 @@ from core.database.models import Role, Group
 from core.services.broadcast_service import broadcast_service
 from core.services.bot_manager import bot_manager
 from frontend.dependencies import require_auth
+from frontend.dependencies import require_web_perm
 
-router = APIRouter(prefix="/broadcast", dependencies=[Depends(require_auth)])
-
+router = APIRouter(prefix="/broadcast", dependencies=[Depends(require_web_perm("web.broadcast"))])
 
 @router.get("/")
 async def broadcast_page(request: Request):
